@@ -6,7 +6,7 @@
         As cores das telas vêm do MaterialTheme do Compose (RotinaTema).
     -->
     <application
-        android:name=".etapa2.RotinaApplication"
+        android:name=".RotinaApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -15,7 +15,7 @@
 
         <!-- Única Activity do app: todas as telas são Compose, navegadas com Navigation 3 -->
         <activity
-            android:name=".etapa2.MainActivity"
+            android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
