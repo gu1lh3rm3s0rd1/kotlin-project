@@ -215,6 +215,34 @@ private fun dataDeHojeFormatada(): String {
     return LocalDate.now().format(formato).replaceFirstChar { it.uppercaseChar() }
 }
 
+/**
+ * Card de uma seção, com ícone, título e conteúdo livre.
+ * Mesma ideia do MediaTrackerCard do material da disciplina, no visual do Constância.
+ */
+@Composable
+fun CartaoSecao(
+    icone: ImageVector,
+    titulo: String,
+    modifier: Modifier = Modifier,
+    conteudo: @Composable () -> Unit
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+    ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(imageVector = icone, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(text = titulo, style = MaterialTheme.typography.titleMedium)
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            conteudo()
+        }
+    }
+}
+
 @Composable
 fun EstadoCarregando(modifier: Modifier = Modifier) {
     Column(

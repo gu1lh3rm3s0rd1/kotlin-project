@@ -7,18 +7,18 @@ import androidx.activity.enableEdgeToEdge
 import com.example.rotina.ui.navegacao.Navegacao
 import com.example.rotina.ui.tema.RotinaTema
 
-/** Etapa 2 — ponto de entrada da versão em Jetpack Compose. */
+/** Única Activity do app: todas as telas são Compose, navegadas com Navigation 3. */
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        val repository = (application as RotinaApplication).repository
+        val app = application as RotinaApplication
 
         setContent {
             RotinaTema {
-                Navegacao(repository)
+                Navegacao(repository = app.repository, backupRepository = app.backupRepository)
             }
         }
     }

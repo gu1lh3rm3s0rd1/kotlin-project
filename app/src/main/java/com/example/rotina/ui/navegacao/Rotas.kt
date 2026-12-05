@@ -18,3 +18,7 @@ data class DetalheRota(val habitoId: Int) : NavKey
 /** habitoId nulo = criar hábito novo; com valor = editar um hábito existente. */
 @Serializable
 data class FormularioRota(val habitoId: Int? = null) : NavKey
+
+/** Exportar e importar o backup dos hábitos. */
+@Serializable
+data object BackupRota : NavKey

@@ -10,18 +10,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 
-/** Arquivos "de mentira": guarda o texto de cada endereço num mapa em memória. */
-private class FakeArquivosBackup : ArquivosBackup {
-    val arquivos = mutableMapOf<String, String>()
-
-    override suspend fun lerTexto(endereco: String): String =
-        arquivos[endereco] ?: throw java.io.IOException("Arquivo não existe")
-
-    override suspend fun escreverTexto(endereco: String, texto: String) {
-        arquivos[endereco] = texto
-    }
-}
-
 class BackupRepositoryTest {
 
     private val dao = FakeHabitoDao()

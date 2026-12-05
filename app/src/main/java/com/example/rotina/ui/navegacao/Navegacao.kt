@@ -9,6 +9,9 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.rotina.data.HabitoRepository
+import com.example.rotina.data.backup.BackupRepository
+import com.example.rotina.ui.backup.BackupScreen
+import com.example.rotina.ui.backup.BackupViewModel
 import com.example.rotina.ui.detalhe.DetalheHabitoScreen
 import com.example.rotina.ui.detalhe.DetalheHabitoViewModel
 import com.example.rotina.ui.formulario.FormularioHabitoScreen
@@ -22,7 +25,7 @@ import com.example.rotina.ui.lista.ListaHabitosViewModel
  * remover a última volta para a tela anterior.
  */
 @Composable
-fun Navegacao(repository: HabitoRepository) {
+fun Navegacao(repository: HabitoRepository, backupRepository: BackupRepository) {
     val backStack = rememberNavBackStack(ListaRota)
 
     // Abre uma tela. Se ela já é a tela do topo (ex.: toque duplo rápido), não abre de novo.
@@ -56,7 +59,8 @@ fun Navegacao(repository: HabitoRepository) {
                 ListaHabitosScreen(
                     viewModel = viewModel,
                     aoClicarHabito = { id -> abrir(DetalheRota(id)) },
-                    aoClicarNovoHabito = { abrir(FormularioRota()) }
+                    aoClicarNovoHabito = { abrir(FormularioRota()) },
+                    aoAbrirBackup = { abrir(BackupRota) }
                 )
             }
 
@@ -74,6 +78,14 @@ fun Navegacao(repository: HabitoRepository) {
                 FormularioHabitoScreen(
                     viewModel = viewModel,
                     aoVoltar = { fechar(rota) }
+                )
+            }
+
+            entry<BackupRota> {
+                val viewModel = viewModel { BackupViewModel(backupRepository, repository) }
+                BackupScreen(
+                    viewModel = viewModel,
+                    aoVoltar = { fechar(BackupRota) }
                 )
             }
         }

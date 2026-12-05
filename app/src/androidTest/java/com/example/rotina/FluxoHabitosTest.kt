@@ -1,6 +1,8 @@
 package com.example.rotina
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -122,6 +124,25 @@ class FluxoHabitosTest {
         esperarTexto("Meus hábitos")
         composeRule.onNodeWithText("Beber 3L de água").assertDoesNotExist()
         composeRule.onNodeWithText("Ler 20 minutos").assertIsDisplayed()
+
+        cenario.close()
+    }
+
+    @Test
+    fun backup_abrePeloMenuMostraAsOpcoesEVolta() {
+        val cenario = ActivityScenario.launch(MainActivity::class.java)
+        esperarTexto("Nenhum hábito ainda")
+
+        composeRule.onNodeWithContentDescription("Mais opções").performClick()
+        composeRule.onNodeWithText("Backup dos hábitos").performClick()
+
+        // Sem hábitos, exportar fica desabilitado; importar continua disponível
+        esperarTexto("Exportar")
+        composeRule.onNodeWithText("Não há hábitos para exportar").assertIsNotEnabled()
+        composeRule.onNodeWithText("Escolher arquivo de backup").assertIsEnabled()
+
+        composeRule.onNodeWithContentDescription("Voltar").performClick()
+        esperarTexto("Nenhum hábito ainda")
 
         cenario.close()
     }

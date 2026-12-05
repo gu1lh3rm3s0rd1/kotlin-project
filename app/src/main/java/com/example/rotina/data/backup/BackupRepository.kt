@@ -4,6 +4,7 @@ import com.example.rotina.data.Habito
 import com.example.rotina.data.HabitoDao
 import java.time.LocalDate
 import java.util.Locale
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -36,7 +37,9 @@ data class PreviaBackup(
  */
 class BackupRepository(
     private val dao: HabitoDao,
-    private val arquivos: ArquivosBackup
+    private val arquivos: ArquivosBackup,
+    /** Onde roda a conversão do JSON. Os testes trocam por um dispatcher que executa na hora. */
+    private val dispatcherProcessamento: CoroutineDispatcher = Dispatchers.Default
 ) {
 
     /** Grava todos os hábitos no arquivo escolhido. Devolve quantos foram exportados. */
@@ -53,7 +56,7 @@ class BackupRepository(
     suspend fun lerPrevia(endereco: String): PreviaBackup {
         val texto = arquivos.lerTexto(endereco)
         // Converter o JSON é trabalho de CPU: Dispatchers.Default tira isso da thread principal
-        val lido = withContext(Dispatchers.Default) { BackupJson.ler(texto) }
+        val lido = withContext(dispatcherProcessamento) { BackupJson.ler(texto) }
 
         val atuais = dao.listarTodos().first()
         val nomesAtuais = atuais.map { normalizar(it.nome) }.toSet()
