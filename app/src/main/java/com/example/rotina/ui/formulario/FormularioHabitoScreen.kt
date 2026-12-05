@@ -51,6 +51,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.rotina.data.TAMANHO_MAXIMO_DESCRICAO
+import com.example.rotina.data.TAMANHO_MAXIMO_NOME
 import com.example.rotina.ui.componentes.EstadoCarregando
 import com.example.rotina.ui.componentes.EstadoMensagem
 

@@ -61,7 +61,9 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
-    implementation(libs.kotlinx.serialization.core)
+
+    // kotlinx.serialization: rotas do Navigation 3 e backup dos hábitos em JSON
+    implementation(libs.kotlinx.serialization.json)
 
     // Room (banco de dados local)
     implementation(libs.androidx.room.runtime)

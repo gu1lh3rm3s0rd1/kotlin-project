@@ -1,4 +1,4 @@
-package com.example.rotina.ui.formulario
+package com.example.rotina.data
 
 const val TAMANHO_MINIMO_NOME = 3
 const val TAMANHO_MAXIMO_NOME = 40
@@ -14,8 +14,9 @@ data class ErrosFormulario(
 }
 
 /**
- * Regras do formulário de hábito. Fica separada da tela para poder ser
- * testada com testes unitários simples (veja ValidacaoHabitoTest).
+ * Regras de um hábito válido. Ficam na camada de dados porque valem para
+ * o formulário e também para os hábitos lidos de um backup.
+ * Testadas com testes unitários simples (veja ValidacaoHabitoTest).
  */
 fun validarFormulario(nome: String, descricao: String, meta: String): ErrosFormulario {
     val nomeLimpo = nome.trim()

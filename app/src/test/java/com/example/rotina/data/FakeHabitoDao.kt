@@ -46,6 +46,22 @@ class FakeHabitoDao : HabitoDao {
         habitos.value = habitos.value + habito.copy(id = proximoId++)
     }
 
+    override suspend fun inserirTodos(habitos: List<Habito>) {
+        verificarGravacao() // falha antes de mudar a lista: tudo ou nada, como no Room
+        this.habitos.value = this.habitos.value + habitos.map { it.copy(id = proximoId++) }
+    }
+
+    override suspend fun excluirTodos() {
+        verificarGravacao()
+        habitos.value = emptyList()
+    }
+
+    /** No Room isto é uma @Transaction; aqui a falha acontece antes de apagar, com o mesmo efeito. */
+    override suspend fun substituirTodos(habitos: List<Habito>) {
+        verificarGravacao()
+        this.habitos.value = habitos.map { it.copy(id = proximoId++) }
+    }
+
     override suspend fun atualizar(habito: Habito) {
         verificarGravacao()
         habitos.value = habitos.value.map { if (it.id == habito.id) habito else it }

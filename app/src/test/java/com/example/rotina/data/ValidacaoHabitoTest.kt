@@ -1,4 +1,4 @@
-package com.example.rotina.ui.formulario
+package com.example.rotina.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
