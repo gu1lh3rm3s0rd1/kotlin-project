@@ -1,138 +1,198 @@
-# Constância — App de acompanhamento de hábitos
+# Constância: app de acompanhamento de hábitos
 
-## Objetivo do aplicativo
+## Descrição
 
-O **Constância** ajuda a acompanhar hábitos do dia a dia (ex.: beber água, ler, meditar).
-O usuário cadastra seus hábitos com uma meta semanal, vê a lista de hábitos e marca
-quais já fez hoje. Os dados ficam salvos no celular e continuam lá depois de fechar o app.
+O **Constância** ajuda a acompanhar hábitos do dia a dia, como beber água, ler ou meditar.
+O usuário cadastra cada hábito com uma meta semanal (de 1 a 7 vezes por semana), vê a lista
+de hábitos e marca quais já fez hoje. Os dados ficam salvos no celular (banco Room) e continuam
+lá depois de fechar o app. Também é possível **exportar e importar um backup em JSON**, por
+exemplo para levar os hábitos para outro aparelho.
 
-O projeto foi feito em duas entregas, a **Parcial** (chamada de Etapa 1 neste README e no código) e a **Etapa 2**, e as duas estão no mesmo app, com **um único ícone**:
+O app inteiro é feito em **Jetpack Compose** (sem layouts XML), roda em **uma única Activity**
+e navega entre as telas com o **Navigation 3**.
 
-| Onde fica no app | Etapa | Tecnologia |
-|---|---|---|
-| Tela inicial **"Meus hábitos"** | Etapa 2 | Jetpack Compose, Navigation 3, ViewModel e Room |
-| Menu **⋮ (Mais opções) > "Versão original (XML)"**, no canto superior direito da tela inicial | Parcial (Etapa 1) | Views com layouts XML, ViewBinding e Intent explícita (dados mockados) |
+> A primeira entrega (versão com Views/XML) foi retirada do código. Ela continua disponível no
+> histórico do Git, na tag [`entrega-parcial`](../../tree/entrega-parcial).
 
-## Como rodar o projeto
+## Pré-requisitos
 
-### Pré-requisitos
-- **Android Studio** (versão recente, com suporte ao Android Gradle Plugin 9.2).
-- **Android SDK 36.1**: o Android Studio oferece para instalar automaticamente ao sincronizar o projeto.
+- **Android Studio** recente, com suporte ao Android Gradle Plugin 9.2.
+- **Android SDK 36.1**: o Android Studio oferece a instalação ao sincronizar o projeto.
 - **JDK 21**: o Gradle baixa sozinho na primeira vez (configurado em `gradle/gradle-daemon-jvm.properties`).
 - Um emulador ou celular com **Android 8.0 (API 26) ou superior**.
 
-### Passo a passo
+O projeto **não usa chaves de API, senhas nem arquivos `.env`**. Nada precisa ser configurado
+além do que está no repositório.
+
+## Como compilar e executar
+
+### Pelo Android Studio
 1. Clone o repositório e abra a pasta do projeto no Android Studio (`File > Open`).
-2. Aguarde o **Gradle Sync** terminar (na primeira vez ele baixa as dependências, o que pode demorar alguns minutos).
-3. Selecione a configuração **app** e um emulador/celular.
+2. Aguarde o **Gradle Sync** terminar. Na primeira vez ele baixa as dependências, o que pode levar alguns minutos.
+3. Selecione a configuração **app** e um emulador ou celular.
 4. Clique em **Run ▶**.
 
-O app abre na Etapa 2. Para ver a Etapa 1, toque no menu **⋮** (canto superior direito da tela inicial) e escolha **"Versão original (XML)"**. Para voltar, use o botão/gesto "voltar" do Android.
-
-> A Etapa 1 usa dados de demonstração (mockados): marcar um hábito como feito ali muda só a tela de detalhe e não é salvo. A persistência é da Etapa 2.
-
-Também é possível compilar pelo terminal:
-
+### Pelo terminal
 ```bash
-./gradlew assembleDebug        # gera o APK em app/build/outputs/apk/debug/
-./gradlew testDebugUnitTest    # roda os testes unitários (no computador)
-./gradlew connectedDebugAndroidTest   # roda os testes no emulador/celular conectado
+./gradlew assembleDebug               # gera o APK em app/build/outputs/apk/debug/
+./gradlew installDebug                # instala no emulador/celular conectado
+./gradlew testDebugUnitTest           # testes unitários (no computador)
+./gradlew connectedDebugAndroidTest   # testes no emulador/celular conectado
+./gradlew lintDebug                   # análise estática do Android Lint
 ```
+No Windows, use `gradlew.bat` no lugar de `./gradlew`.
 
-O projeto **não usa chaves de API nem senhas**, então não é preciso nenhum arquivo `.env`.
+> Atenção: os testes instrumentados apagam os hábitos salvos no aparelho onde rodam
+> (o Gradle desinstala o app ao final). Depois deles, rode `./gradlew installDebug` de novo.
 
-## Funcionalidades (fluxo completo da Etapa 2)
+## Funcionalidades
 
-1. **Lista de hábitos**: mostra os hábitos salvos. Na primeira vez a lista está vazia e aparece o botão "Criar primeiro hábito".
-2. **Criar/editar hábito**: formulário com nome, descrição (opcional) e meta semanal, com validação dos campos.
-3. **Detalhe do hábito**: mostra as informações e permite marcar ou desmarcar como feito hoje, editar e excluir.
-4. **Persistência**: tudo é salvo no banco local (Room). Ao fechar e abrir o app de novo, os hábitos continuam lá.
+1. **Lista de hábitos** ("Meus hábitos"): resumo do dia (quantos já foram feitos) e os hábitos em
+   cards. O botão de cada card marca ou desmarca "feito hoje". Na primeira vez a lista está vazia
+   e aparece o botão "Criar primeiro hábito".
+2. **Criar ou editar hábito**: nome, descrição (opcional) e meta semanal escolhida de 1 a 7,
+   com validação dos campos.
+3. **Detalhe do hábito**: situação de hoje, meta da semana, editar e excluir.
+4. **Backup dos hábitos** (menu **⋮** da lista):
+   - **Exportar**: grava todos os hábitos em um arquivo `.json`, no local que o usuário escolher.
+   - **Importar**: lê o arquivo e mostra uma **prévia** antes de gravar qualquer coisa. Cada
+     hábito aparece como "Novo" ou "Já existe". A comparação é pelo nome, sem diferenciar
+     maiúsculas e minúsculas e ignorando os espaços nas pontas.
+   - **Adicionar** (padrão): grava só os hábitos novos e não altera nenhum hábito existente.
+   - **Substituir tudo**: apaga os hábitos atuais e grava os do backup. Pede confirmação antes.
+
+### Cuidados com os dados no backup
+- O arquivo é lido e **validado por inteiro antes** de qualquer gravação. Um arquivo inválido
+  (JSON quebrado, versão desconhecida, nome vazio, meta fora de 1 a 7, data inválida) mostra
+  uma mensagem explicando o problema e **não altera o banco**.
+- A restauração é **transacional** (tudo ou nada): se algo falhar no meio, nenhum hábito é
+  alterado. "Substituir tudo" usa um `@Transaction` do Room (apagar + inserir juntos).
+- O app usa o **seletor de arquivos do Android** (Storage Access Framework), então não pede
+  permissão de acesso ao armazenamento e só enxerga o arquivo escolhido pelo usuário.
+- Arquivos maiores que 1 MB são recusados.
+
+Exemplo de arquivo de backup:
+```json
+{
+    "versao": 1,
+    "geradoEm": "2026-12-05",
+    "habitos": [
+        { "nome": "Beber água", "descricao": "Garrafa por perto", "metaSemanal": 7, "ultimoDiaFeito": "2026-12-05" },
+        { "nome": "Ler 20 minutos", "descricao": null, "metaSemanal": 5, "ultimoDiaFeito": null }
+    ]
+}
+```
 
 ## Arquitetura
 
-```
-app/src/main/java/com/example/rotina/
-├── etapa1/                     → Etapa 1 (Views/XML)
-│   ├── ListaHabitosActivity    → tela 1: RecyclerView com hábitos mockados
-│   ├── DetalheHabitoActivity   → tela 2: recebe o id pela Intent
-│   ├── HabitoAdapter           → adapter que infla o item_habito.xml
-│   └── HabitoMock              → data class + dados mockados
-│
-└── etapa2/                     → Etapa 2 (Compose)
-    ├── RotinaApplication       → cria o banco e o Repository uma única vez
-    ├── MainActivity            → ponto de entrada do Compose
-    ├── data/
-    │   ├── Habito              → data class do hábito (também é a tabela do Room)
-    │   ├── HabitoDao           → consultas do banco
-    │   ├── RotinaDatabase      → banco Room
-    │   └── HabitoRepository    → acesso aos dados usado pelos ViewModels
-    └── ui/
-        ├── Rotas / Navegacao   → rotas e back stack do Navigation 3
-        ├── ListaHabitos*       → tela de lista + ViewModel
-        ├── DetalheHabito*      → tela de detalhe + ViewModel
-        ├── FormularioHabito*   → formulário + ViewModel
-        ├── ValidacaoHabito     → regras de validação do formulário
-        ├── Componentes         → HabitoCard e telas de carregando/vazio/erro
-        └── Tema                → cores do Material 3 (claro e escuro)
-```
-
-**Como os dados circulam (fluxo unidirecional):**
+O app segue **MVVM** com **fluxo de dados unidirecional**:
 
 ```
-Tela (Compose)  --evento (ex.: clicou em salvar)-->  ViewModel  -->  Repository  -->  Room
-      ^                                                  |
-      +------------ StateFlow com o estado da tela ------+
+Tela (Compose)  --evento (ex.: tocou em salvar)-->  ViewModel  -->  Repository  -->  Room / arquivo
+      ^                                                 |
+      +----------- StateFlow com o estado da tela ------+
 ```
 
 - A tela só **mostra** o estado e **avisa** o ViewModel quando o usuário faz algo.
-- O ViewModel guarda o estado em um `StateFlow`. A tela lê esse estado com `collectAsStateWithLifecycle()`.
+- O ViewModel guarda o estado em um `StateFlow`, que a tela lê com `collectAsStateWithLifecycle()`.
+- Os estados de cada tela são `sealed interface` (ex.: `Carregando`, `Vazia`, `Conteudo`, `Erro`).
+  Assim o `when` da tela é obrigado a tratar todos os casos.
 - O Room devolve `Flow`, então quando um hábito muda no banco a lista se atualiza sozinha.
-- As operações no banco rodam em coroutines (`viewModelScope`), que são canceladas automaticamente quando a tela é fechada.
-- O ViewModel sobrevive à rotação da tela, então os dados digitados no formulário não se perdem.
+- As operações rodam em coroutines no `viewModelScope`, canceladas automaticamente quando a tela
+  é fechada. Leitura e gravação de arquivo rodam em `Dispatchers.IO`, e a conversão do JSON em
+  `Dispatchers.Default`.
+- As dependências são criadas uma única vez na `RotinaApplication` e passadas aos ViewModels pelo
+  construtor (injeção manual). Por isso os ViewModels podem ser testados no computador.
+
+### Pacotes
+
+```
+app/src/main/java/com/example/rotina/
+├── MainActivity              → única Activity: só chama setContent { Navegacao(...) }
+├── RotinaApplication         → cria o banco e os repositories uma única vez
+├── data/
+│   ├── Habito                → data class do hábito (também é a tabela do Room)
+│   ├── HabitoDao             → consultas do banco (inclui a transação de substituir tudo)
+│   ├── RotinaDatabase        → banco Room
+│   ├── HabitoRepository      → acesso aos hábitos usado pelos ViewModels
+│   ├── ValidacaoHabito       → regras de validação (usadas no formulário e no backup)
+│   └── backup/
+│       ├── BackupModelos     → classes @Serializable do formato do arquivo
+│       ├── BackupJson        → gera e lê o JSON (kotlinx.serialization) e valida o conteúdo
+│       ├── ArquivosBackup    → lê/grava o arquivo escolhido (ContentResolver, em Dispatchers.IO)
+│       └── BackupRepository  → exportar, ler a prévia e restaurar
+└── ui/
+    ├── navegacao/            → rotas (NavKey) e NavDisplay do Navigation 3
+    ├── lista/                → tela "Meus hábitos" + ViewModel
+    ├── detalhe/              → tela de detalhe + ViewModel
+    ├── formulario/           → tela de criar/editar + ViewModel
+    ├── backup/               → tela de backup + ViewModel
+    ├── componentes/          → cards, avatar, estados de carregando/vazio/erro
+    └── tema/                 → cores (claro e escuro), formas e tipografia do Material 3
+```
+
+## Critérios da avaliação
+
+| Critério | Onde está no projeto |
+|---|---|
+| **≥ 3 telas em Compose, sem XML** | 4 telas: [lista](app/src/main/java/com/example/rotina/ui/lista/ListaHabitosScreen.kt), [detalhe](app/src/main/java/com/example/rotina/ui/detalhe/DetalheHabitoScreen.kt), [formulário](app/src/main/java/com/example/rotina/ui/formulario/FormularioHabitoScreen.kt) e [backup](app/src/main/java/com/example/rotina/ui/backup/BackupScreen.kt). Não há nenhuma pasta `res/layout`. |
+| **LazyColumn / LazyRow** | `LazyColumn` na [lista de hábitos](app/src/main/java/com/example/rotina/ui/lista/ListaHabitosScreen.kt) e na [prévia do backup](app/src/main/java/com/example/rotina/ui/backup/BackupScreen.kt) |
+| **ViewModel** | Um por tela: `ListaHabitosViewModel`, `DetalheHabitoViewModel`, `FormularioHabitoViewModel`, `BackupViewModel`, cada um com estado em `StateFlow` |
+| **Coroutines (operação assíncrona)** | `viewModelScope.launch` nos ViewModels, `Flow` do Room, `withContext(Dispatchers.IO)` em [ArquivosBackup](app/src/main/java/com/example/rotina/data/backup/ArquivosBackup.kt) e `withContext(Dispatchers.Default)` em [BackupRepository](app/src/main/java/com/example/rotina/data/backup/BackupRepository.kt) |
+| **Feedback de carregando / erro / sucesso / vazio** | Lista: `Carregando`, `Vazia`, `Conteudo`, `Erro` (com "Tentar novamente"). Backup: `Processando`, `Sucesso`, `Erro`, `ArquivoVazio`. Detalhe e formulário mostram erros de gravação em Snackbar. |
+| **Navigation 3 em uma única Activity** | [Rotas](app/src/main/java/com/example/rotina/ui/navegacao/Rotas.kt) (`NavKey`) e [Navegacao](app/src/main/java/com/example/rotina/ui/navegacao/Navegacao.kt) (`rememberNavBackStack` + `NavDisplay`). O [AndroidManifest](app/src/main/AndroidManifest.xml) declara só a `MainActivity`. |
+| **Valores opcionais (`String?` / `Int?`)** | `descricao: String?` e `ultimoDiaFeito: Long?` em [Habito](app/src/main/java/com/example/rotina/data/Habito.kt), `FormularioRota(habitoId: Int?)` (nulo = criar, com valor = editar) e os erros `String?` da validação |
+| **kotlinx.serialization (serializar e desserializar)** | [BackupJson](app/src/main/java/com/example/rotina/data/backup/BackupJson.kt) usa `encodeToString` na exportação e `decodeFromString` na importação, com as classes `@Serializable` de [BackupModelos](app/src/main/java/com/example/rotina/data/backup/BackupModelos.kt). As rotas também são `@Serializable`, para o back stack sobreviver à rotação. |
+
+### Segurança e privacidade
+- Nenhuma credencial, senha ou chave de API no código ou no histórico do Git. O `.gitignore`
+  ignora `local.properties` e `secrets.properties`.
+- O app não registra nada no Logcat: não há chamadas de `Log`, `println` ou `printStackTrace`.
+  As mensagens de erro mostradas ao usuário não trazem detalhes técnicos nem o caminho dos arquivos.
+- O app não pede nenhuma permissão. O acesso a arquivos é só pelo seletor do Android.
 
 ## Bibliotecas utilizadas
 
 | Biblioteca | Para que é usada |
 |---|---|
-| **AndroidX AppCompat, Core KTX, Material Components** | Base das telas em Views da Etapa 1 |
-| **RecyclerView** | Lista de hábitos da Etapa 1 |
-| **ConstraintLayout** | Biblioteca de layouts XML (vem no modelo do projeto) |
-| **Jetpack Compose (BOM, UI, Material 3)** | Criação das telas da Etapa 2 com código Kotlin |
-| **Material Icons Core** | Ícones (adicionar, voltar, editar, excluir) |
-| **Activity Compose** | Permite usar Compose dentro de uma Activity (`setContent`) |
+| **Jetpack Compose (BOM, UI, Material 3)** | Todas as telas, escritas em Kotlin |
+| **Material Icons Core** | Ícones das telas |
+| **Activity Compose** | `setContent` na `MainActivity` e seletor de arquivos (`rememberLauncherForActivityResult`) |
+| **Core KTX** | Extensões do Android (ex.: `toUri()`) |
 | **Lifecycle ViewModel Compose** | Cria os ViewModels dentro das telas Compose |
 | **Lifecycle Runtime Compose** | Fornece o `collectAsStateWithLifecycle()` |
 | **Navigation 3 (runtime e UI)** | Navegação entre as telas com rotas e back stack |
-| **Lifecycle ViewModel Navigation3** | Faz cada tela do Navigation 3 ter o seu próprio ViewModel |
-| **Kotlinx Serialization** | Permite salvar as rotas do back stack (`@Serializable`) |
-| **Room (runtime, ktx, compiler)** | Banco de dados local (SQLite) para salvar os hábitos |
-| **KSP** | Ferramenta que gera o código do Room durante a compilação |
-| **JUnit 4** | Testes unitários (validação, Repository e ViewModels) |
-| **Kotlinx Coroutines Test** | Permite testar código com coroutines (ViewModels) nos testes unitários |
-| **Compose UI Test / Espresso / AndroidX Test** | Testes que abrem o app no emulador e clicam nas telas (Compose e XML) |
+| **Lifecycle ViewModel Navigation3** | Dá a cada tela do Navigation 3 o seu próprio ViewModel |
+| **Kotlinx Serialization JSON** | Arquivo de backup em JSON e rotas do back stack |
+| **Room (runtime, ktx, compiler) + KSP** | Banco de dados local (SQLite). O KSP gera o código do Room na compilação. |
+| **JUnit 4 e Kotlinx Coroutines Test** | Testes unitários, incluindo os ViewModels com coroutines |
+| **Compose UI Test e AndroidX Test** | Testes que abrem o app no emulador e tocam nas telas |
 
 ## Testes
 
-**Testes unitários** (`app/src/test/.../etapa2/`, rodam no computador, sem emulador):
+**Testes unitários** (`app/src/test/`, rodam no computador, sem emulador):
 
 | Arquivo | O que verifica |
 |---|---|
-| `ValidacaoHabitoTest` | Regras do formulário: nome obrigatório (3 a 40 caracteres), descrição até 120, meta de 1 a 7 |
+| `ValidacaoHabitoTest` | Nome obrigatório (3 a 40 caracteres), descrição até 120, meta de 1 a 7 |
 | `HabitoRepositoryTest` | Criar, editar sem duplicar, marcar/desmarcar "feito hoje" e excluir |
-| `ListaHabitosViewModelTest` | Estados de lista vazia, conteúdo e **erro** (com "Tentar novamente") e o checkbox |
-| `FormularioHabitoViewModelTest` | Erros de validação, dados salvos sem espaços extras, descrição vazia salva como nula, edição |
-| `DetalheHabitoViewModelTest` | Hábito não encontrado, marcar como feito e excluir antes de voltar |
+| `ListaHabitosViewModelTest` | Estados de carregando, vazia, conteúdo e erro, e o botão "feito hoje" |
+| `FormularioHabitoViewModelTest` | Erros de validação, dados salvos sem espaços extras, edição e falhas ao carregar/salvar |
+| `DetalheHabitoViewModelTest` | Hábito não encontrado, erro, marcar como feito e excluir |
+| `BackupJsonTest` | Gerar e ler o JSON (ida e volta), campos opcionais e rejeição de arquivos inválidos |
+| `BackupRepositoryTest` | Exportar, prévia sem gravar, repetidos por nome, Adicionar, Substituir e falhas sem alterar o banco |
+| `BackupViewModelTest` | Estados da tela de backup, confirmação obrigatória para substituir e mensagens de erro |
 
-Esses testes usam um `FakeHabitoDao` (banco "de mentira" em memória) no lugar do Room.
+Esses testes usam *fakes* em memória (`FakeHabitoDao`, `FakeArquivosBackup`) no lugar do Room e
+dos arquivos. Com eles é possível simular falhas de leitura e gravação.
 
-**Testes instrumentados** (`app/src/androidTest/.../etapa2/`, rodam no emulador/celular):
+**Testes instrumentados** (`app/src/androidTest/`, rodam no emulador ou celular):
 
 | Arquivo | O que verifica |
 |---|---|
-| `HabitoDaoTest` | Consultas do Room de verdade (banco temporário em memória) |
-| `FluxoHabitosTest` | Abre o app e percorre o fluxo: lista vazia → validação → criar → checkbox → detalhe → editar → excluir, além da versão XML pelo menu |
+| `HabitoDaoTest` | Consultas do Room de verdade (banco em memória) e a atomicidade das transações |
+| `BackupComRoomTest` | Exportar e importar com o Room de verdade: Adicionar, Substituir e arquivo inválido sem alterar o banco |
+| `FluxoHabitosTest` | Abre o app e percorre o fluxo lista vazia → validação → criar → feito hoje → detalhe → editar → excluir, além da tela de backup pelo menu |
 
-Atenção: o `FluxoHabitosTest` apaga os hábitos salvos no aparelho onde roda.
-
-Para rodar: `./gradlew testDebugUnitTest` e `./gradlew connectedDebugAndroidTest` (com um emulador ligado),
-ou clique com o botão direito na pasta `test`/`androidTest` > **Run Tests**.
+Para rodar: `./gradlew testDebugUnitTest` e `./gradlew connectedDebugAndroidTest` (com um emulador
+ligado), ou clique com o botão direito na pasta `test`/`androidTest` > **Run Tests**.

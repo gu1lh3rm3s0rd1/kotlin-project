@@ -14,3 +14,6 @@
 .cxx
 local.properties
 .kotlin/
+
+# Credenciais nunca vão para o repositório (o app não usa nenhuma hoje)
+secrets.properties
