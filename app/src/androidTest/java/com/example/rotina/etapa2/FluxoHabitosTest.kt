@@ -10,16 +10,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ActivityScenario
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.Espresso.pressBack
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.example.rotina.R
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -130,39 +122,6 @@ class FluxoHabitosTest {
         esperarTexto("Meus hábitos")
         composeRule.onNodeWithText("Beber 3L de água").assertDoesNotExist()
         composeRule.onNodeWithText("Ler 20 minutos").assertIsDisplayed()
-
-        cenario.close()
-    }
-
-    @Test
-    fun versaoXml_abrePeloMenuNavegaEVolta() {
-        val cenario = ActivityScenario.launch(MainActivity::class.java)
-        esperarTexto("Meus hábitos")
-
-        // Abre a versão em Views/XML pelo menu "Mais opções"
-        composeRule.onNodeWithContentDescription("Mais opções").performClick()
-        composeRule.onNodeWithText("Versão original (XML)").performClick()
-
-        // Lista XML com os dados mockados
-        onView(withText("Meus hábitos (versão XML)")).check(matches(isDisplayed()))
-        onView(withText("Meditar")).check(matches(isDisplayed()))
-
-        // Clicar no item abre o detalhe do hábito certo (id passado pela Intent)
-        onView(withText("Meditar")).perform(click())
-        onView(withId(R.id.textNomeDetalhe)).check(matches(withText("Meditar")))
-        onView(withId(R.id.textMetaDetalhe)).check(matches(withText("Meta: 4x por semana")))
-        onView(withId(R.id.textStatusDetalhe)).check(matches(withText("Pendente")))
-
-        // O botão atualiza a tela
-        onView(withId(R.id.buttonMarcarFeito)).perform(click())
-        onView(withId(R.id.textStatusDetalhe)).check(matches(withText("Feito hoje")))
-
-        // Voltar duas vezes retorna para a tela principal do app
-        pressBack()
-        onView(withText("Meus hábitos (versão XML)")).check(matches(isDisplayed()))
-        pressBack()
-        esperarTexto("Meus hábitos")
-        composeRule.onNodeWithContentDescription("Mais opções").assertIsDisplayed()
 
         cenario.close()
     }

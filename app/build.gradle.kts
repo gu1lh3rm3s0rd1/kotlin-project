@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
-    // Etapa 2: compilador do Compose, serialização (rotas do Navigation 3) e KSP (Room)
+    // Compilador do Compose, serialização (rotas do Navigation 3) e KSP (Room)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
@@ -37,21 +37,14 @@ android {
     }
 
     buildFeatures {
-        viewBinding = true // Etapa 1
-        compose = true     // Etapa 2
+        compose = true
     }
 }
 
 dependencies {
-    // Etapa 1 - Views/XML
-    implementation(libs.androidx.activity.ktx)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.material)
-    implementation(libs.androidx.recyclerview)
 
-    // Etapa 2 - Jetpack Compose
+    // Jetpack Compose
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
@@ -80,7 +73,6 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
 
     // Testes instrumentados (rodam no emulador/celular)
-    androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

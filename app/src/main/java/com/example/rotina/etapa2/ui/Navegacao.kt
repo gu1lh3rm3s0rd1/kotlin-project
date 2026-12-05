@@ -1,8 +1,6 @@
 package com.example.rotina.etapa2.ui
 
-import android.content.Intent
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -10,18 +8,16 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.example.rotina.etapa1.ListaHabitosActivity
 import com.example.rotina.etapa2.data.HabitoRepository
 
 /**
- * Navegação do app com Navigation 3.
+ * Navegação do app com Navigation 3, dentro da única Activity (MainActivity).
  * O back stack é uma lista de rotas: adicionar uma rota abre a tela,
  * remover a última volta para a tela anterior.
  */
 @Composable
 fun Navegacao(repository: HabitoRepository) {
     val backStack = rememberNavBackStack(ListaRota)
-    val context = LocalContext.current
 
     // Abre uma tela. Se ela já é a tela do topo (ex.: toque duplo rápido), não abre de novo.
     fun abrir(rota: NavKey) {
@@ -54,11 +50,7 @@ fun Navegacao(repository: HabitoRepository) {
                 ListaHabitosScreen(
                     viewModel = viewModel,
                     aoClicarHabito = { id -> abrir(DetalheRota(id)) },
-                    aoClicarNovoHabito = { abrir(FormularioRota()) },
-                    // Abre a versão feita com Views/XML por meio de uma Intent explícita
-                    aoAbrirVersaoXml = {
-                        context.startActivity(Intent(context, ListaHabitosActivity::class.java))
-                    }
+                    aoClicarNovoHabito = { abrir(FormularioRota()) }
                 )
             }
 

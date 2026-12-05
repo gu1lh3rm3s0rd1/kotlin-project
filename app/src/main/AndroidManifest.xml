@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!--
+        Tema da própria plataforma (sem barra de ação), usado só pela janela.
+        As cores das telas vêm do MaterialTheme do Compose (RotinaTema).
+    -->
     <application
         android:name=".etapa2.RotinaApplication"
         android:allowBackup="true"
         android:label="@string/app_name"
-        android:theme="@style/Theme.Material3.DayNight.NoActionBar">
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
-        <!-- Tela inicial do app (Jetpack Compose) -->
+        <!-- Única Activity do app: todas as telas são Compose, navegadas com Navigation 3 -->
         <activity
             android:name=".etapa2.MainActivity"
             android:exported="true">
@@ -16,15 +20,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- Versão original em Views/XML (dados de demonstração): aberta pelo menu "Mais opções" da tela inicial -->
-        <activity
-            android:name=".etapa1.ListaHabitosActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".etapa1.DetalheHabitoActivity"
-            android:exported="false" />
 
     </application>
 </manifest>
