@@ -86,4 +86,59 @@ class FormularioHabitoViewModelTest {
         assertEquals("Ler 30 minutos", salvo.nome)
         assertEquals(hoje, salvo.ultimoDiaFeito) // continua marcado como feito hoje
     }
+
+    @Test
+    fun falhaAoSalvar_mostraMensagemMantemCamposELiberaOBotao() = runTest {
+        val viewModel = FormularioHabitoViewModel(repository, habitoId = null)
+        viewModel.aoMudarNome("Meditar")
+        viewModel.aoMudarMeta("4")
+        dao.falharAoGravar = true
+
+        viewModel.salvar()
+
+        val estado = viewModel.uiState.value
+        assertEquals("Não foi possível salvar o hábito. Tente novamente.", estado.mensagemErro)
+        assertFalse(estado.salvando) // botão volta a ficar ativo
+        assertFalse(estado.salvo)    // não sai da tela
+        assertEquals("Meditar", estado.nome) // o que foi digitado continua lá
+        assertTrue(dao.salvos.isEmpty())
+
+        viewModel.aoMensagemExibida()
+        assertNull(viewModel.uiState.value.mensagemErro)
+
+        // Tentar de novo funciona quando o problema passa
+        dao.falharAoGravar = false
+        viewModel.salvar()
+        assertTrue(viewModel.uiState.value.salvo)
+        assertEquals(1, dao.salvos.size)
+    }
+
+    @Test
+    fun falhaAoCarregarEdicao_naoPermiteSalvarComoHabitoNovo() = runTest {
+        repository.salvar(Habito(nome = "Ler", descricao = null, metaSemanal = 5))
+        dao.falharAoBuscar = true
+
+        val viewModel = FormularioHabitoViewModel(repository, habitoId = dao.salvos.first().id)
+
+        assertTrue(viewModel.uiState.value.erroAoCarregar)
+        assertFalse(viewModel.uiState.value.carregando)
+
+        // Mesmo preenchendo os campos, salvar não pode criar um segundo hábito
+        viewModel.aoMudarNome("Outro nome")
+        viewModel.aoMudarMeta("3")
+        viewModel.salvar()
+
+        assertFalse(viewModel.uiState.value.salvo)
+        assertEquals(1, dao.salvos.size)
+        assertEquals("Ler", dao.salvos.first().nome)
+    }
+
+    @Test
+    fun editarHabitoQueNaoExisteMais_mostraErro() = runTest {
+        val viewModel = FormularioHabitoViewModel(repository, habitoId = 42)
+
+        assertTrue(viewModel.uiState.value.erroAoCarregar)
+        viewModel.salvar()
+        assertTrue(dao.salvos.isEmpty())
+    }
 }

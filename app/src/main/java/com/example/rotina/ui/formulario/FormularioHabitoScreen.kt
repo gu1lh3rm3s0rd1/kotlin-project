@@ -23,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,11 +32,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +52,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rotina.ui.componentes.EstadoCarregando
+import com.example.rotina.ui.componentes.EstadoMensagem
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,6 +62,14 @@ fun FormularioHabitoScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val snackbar = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.mensagemErro) {
+        uiState.mensagemErro?.let {
+            snackbar.showSnackbar(it)
+            viewModel.aoMensagemExibida()
+        }
+    }
 
     // Quando o ViewModel avisar que salvou, mostra a confirmação e volta para a tela anterior
     LaunchedEffect(uiState.salvo) {
@@ -77,11 +90,24 @@ fun FormularioHabitoScreen(
                 }
             )
         },
+        snackbarHost = { SnackbarHost(snackbar) },
         // safeDrawing inclui o teclado: assim os campos não ficam escondidos atrás dele
         contentWindowInsets = WindowInsets.safeDrawing
     ) { paddingInterno ->
         if (uiState.carregando) {
             EstadoCarregando(Modifier.padding(paddingInterno))
+            return@Scaffold
+        }
+
+        if (uiState.erroAoCarregar) {
+            EstadoMensagem(
+                icone = Icons.Rounded.Warning,
+                titulo = "Não foi possível abrir o hábito",
+                mensagem = "Ele pode ter sido excluído. Volte e tente novamente.",
+                textoBotao = "Voltar",
+                aoClicarBotao = aoVoltar,
+                modifier = Modifier.padding(paddingInterno)
+            )
             return@Scaffold
         }
 

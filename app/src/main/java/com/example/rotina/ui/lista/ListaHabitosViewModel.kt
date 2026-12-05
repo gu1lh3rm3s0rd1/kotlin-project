@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.rotina.data.Habito
 import com.example.rotina.data.HabitoRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +25,10 @@ class ListaHabitosViewModel(private val repository: HabitoRepository) : ViewMode
     // Só o ViewModel altera o estado; a tela apenas lê (fluxo unidirecional)
     private val _uiState = MutableStateFlow<ListaUiState>(ListaUiState.Carregando)
     val uiState: StateFlow<ListaUiState> = _uiState.asStateFlow()
+
+    /** Mensagem rápida de erro (mostrada num Snackbar). null = nada para mostrar. */
+    private val _mensagem = MutableStateFlow<String?>(null)
+    val mensagem: StateFlow<String?> = _mensagem.asStateFlow()
 
     private var jobCarregamento: Job? = null
 
@@ -54,7 +59,18 @@ class ListaHabitosViewModel(private val repository: HabitoRepository) : ViewMode
 
     fun alternarFeitoHoje(habito: Habito) {
         viewModelScope.launch {
-            repository.alternarFeitoHoje(habito)
+            try {
+                repository.alternarFeitoHoje(habito)
+            } catch (e: CancellationException) {
+                throw e // cancelamento da coroutine não é erro: deixa seguir
+            } catch (e: Exception) {
+                _mensagem.value = "Não foi possível atualizar \"${habito.nome}\". Tente novamente."
+            }
         }
+    }
+
+    /** A tela avisa que já mostrou a mensagem, para ela não aparecer de novo. */
+    fun aoMensagemExibida() {
+        _mensagem.value = null
     }
 }

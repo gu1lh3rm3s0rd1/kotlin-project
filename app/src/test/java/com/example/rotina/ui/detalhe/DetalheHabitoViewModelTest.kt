@@ -9,6 +9,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -49,14 +51,53 @@ class DetalheHabitoViewModelTest {
         repository.salvar(Habito(nome = "Ler", descricao = null, metaSemanal = 3))
         val viewModel = DetalheHabitoViewModel(repository, habitoId = dao.salvos.first().id)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
-        var voltou = false
+        assertFalse(viewModel.excluido.value)
 
-        viewModel.excluir(aoTerminar = {
-            // Quando a tela volta, o hábito já precisa ter sido apagado
-            assertTrue(dao.salvos.isEmpty())
-            voltou = true
-        })
+        viewModel.excluir()
 
-        assertTrue(voltou)
+        // A tela só volta quando "excluido" vira true, e nesse momento o hábito já saiu do banco
+        assertTrue(viewModel.excluido.value)
+        assertTrue(dao.salvos.isEmpty())
+    }
+
+    @Test
+    fun falhaAoExcluir_mostraMensagemEFicaNaTela() = runTest {
+        repository.salvar(Habito(nome = "Ler", descricao = null, metaSemanal = 3))
+        val viewModel = DetalheHabitoViewModel(repository, habitoId = dao.salvos.first().id)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        dao.falharAoGravar = true
+
+        viewModel.excluir()
+
+        assertFalse(viewModel.excluido.value) // não volta para a lista
+        assertNotNull(viewModel.mensagem.value)
+        assertEquals(1, dao.salvos.size) // nada foi apagado
+
+        // Depois que o problema passa, dá para tentar de novo
+        dao.falharAoGravar = false
+        viewModel.excluir()
+        assertTrue(viewModel.excluido.value)
+    }
+
+    @Test
+    fun falhaAoMarcar_mostraMensagem() = runTest {
+        repository.salvar(Habito(nome = "Ler", descricao = null, metaSemanal = 3))
+        val viewModel = DetalheHabitoViewModel(repository, habitoId = dao.salvos.first().id)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        dao.falharAoGravar = true
+
+        viewModel.alternarFeitoHoje()
+
+        assertNotNull(viewModel.mensagem.value)
+        assertFalse(dao.salvos.first().estaFeitoHoje())
+    }
+
+    @Test
+    fun falhaAoBuscar_mostraEstadoDeErro() = runTest {
+        dao.falharAoBuscar = true
+        val viewModel = DetalheHabitoViewModel(repository, habitoId = 1)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+
+        assertEquals(DetalheUiState.Erro, viewModel.uiState.value)
     }
 }

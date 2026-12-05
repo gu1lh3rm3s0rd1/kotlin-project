@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.rotina.data.Habito
 import com.example.rotina.data.HabitoRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,8 +22,12 @@ data class FormularioUiState(
     val erros: ErrosFormulario = ErrosFormulario(),
     val editando: Boolean = false,
     val carregando: Boolean = false,
+    /** Não foi possível abrir o hábito para edição: o formulário não pode ser salvo. */
+    val erroAoCarregar: Boolean = false,
     val salvando: Boolean = false,
-    val salvo: Boolean = false
+    val salvo: Boolean = false,
+    /** Mensagem rápida de erro (mostrada num Snackbar). null = nada para mostrar. */
+    val mensagemErro: String? = null
 )
 
 /**
@@ -50,15 +55,26 @@ class FormularioHabitoViewModel(
 
     private fun carregarHabito(id: Int) {
         viewModelScope.launch {
-            // first() pega só o valor atual do banco (não fica observando)
-            val habito = repository.buscarHabito(id).first()
-            habitoOriginal = habito
-            _uiState.value = _uiState.value.copy(
-                nome = habito?.nome ?: "",
-                descricao = habito?.descricao ?: "",
-                meta = habito?.metaSemanal?.toString() ?: "",
-                carregando = false
-            )
+            try {
+                // first() pega só o valor atual do banco (não fica observando)
+                val habito = repository.buscarHabito(id).first()
+                if (habito == null) {
+                    // Hábito excluído enquanto a tela abria: não deixa salvar como se fosse novo
+                    _uiState.value = _uiState.value.copy(carregando = false, erroAoCarregar = true)
+                    return@launch
+                }
+                habitoOriginal = habito
+                _uiState.value = _uiState.value.copy(
+                    nome = habito.nome,
+                    descricao = habito.descricao ?: "",
+                    meta = habito.metaSemanal.toString(),
+                    carregando = false
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(carregando = false, erroAoCarregar = true)
+            }
         }
     }
 
@@ -86,7 +102,9 @@ class FormularioHabitoViewModel(
 
     fun salvar() {
         val estado = _uiState.value
-        if (estado.salvando) return
+        // Na edição, só salva depois de carregar o hábito original. Senão o "salvar"
+        // criaria um hábito novo em vez de editar o existente.
+        if (estado.salvando || estado.carregando || estado.erroAoCarregar) return
 
         val erros = validarFormulario(estado.nome, estado.descricao, estado.meta)
         if (erros.temErro()) {
@@ -105,8 +123,22 @@ class FormularioHabitoViewModel(
                 metaSemanal = estado.meta.trim().toInt(),
                 ultimoDiaFeito = habitoOriginal?.ultimoDiaFeito
             )
-            repository.salvar(habito)
-            _uiState.value = _uiState.value.copy(salvando = false, salvo = true)
+            try {
+                repository.salvar(habito)
+                _uiState.value = _uiState.value.copy(salvando = false, salvo = true)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Mantém o que foi digitado e libera o botão para tentar de novo
+                _uiState.value = _uiState.value.copy(
+                    salvando = false,
+                    mensagemErro = "Não foi possível salvar o hábito. Tente novamente."
+                )
+            }
         }
+    }
+
+    fun aoMensagemExibida() {
+        _uiState.value = _uiState.value.copy(mensagemErro = null)
     }
 }

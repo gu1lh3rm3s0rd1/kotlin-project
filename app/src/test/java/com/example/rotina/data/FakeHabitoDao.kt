@@ -18,6 +18,12 @@ class FakeHabitoDao : HabitoDao {
     /** Quando true, a leitura da lista falha (para testar o estado de erro). */
     var falharAoListar = false
 
+    /** Quando true, a busca de um hábito pelo id falha. */
+    var falharAoBuscar = false
+
+    /** Quando true, inserir, atualizar e excluir falham (como um erro de disco no banco real). */
+    var falharAoGravar = false
+
     /** Lista atual "salva no banco", para conferir nos testes. */
     val salvos: List<Habito> get() = habitos.value
 
@@ -28,18 +34,29 @@ class FakeHabitoDao : HabitoDao {
         return habitos.map { lista -> lista.sortedBy { it.nome } }
     }
 
-    override fun buscarPorId(id: Int): Flow<Habito?> =
-        habitos.map { lista -> lista.find { it.id == id } }
+    override fun buscarPorId(id: Int): Flow<Habito?> {
+        if (falharAoBuscar) {
+            return flow { throw IllegalStateException("Erro simulado no banco") }
+        }
+        return habitos.map { lista -> lista.find { it.id == id } }
+    }
 
     override suspend fun inserir(habito: Habito) {
+        verificarGravacao()
         habitos.value = habitos.value + habito.copy(id = proximoId++)
     }
 
     override suspend fun atualizar(habito: Habito) {
+        verificarGravacao()
         habitos.value = habitos.value.map { if (it.id == habito.id) habito else it }
     }
 
     override suspend fun excluir(habito: Habito) {
+        verificarGravacao()
         habitos.value = habitos.value.filter { it.id != habito.id }
+    }
+
+    private fun verificarGravacao() {
+        if (falharAoGravar) throw IllegalStateException("Erro simulado ao gravar")
     }
 }

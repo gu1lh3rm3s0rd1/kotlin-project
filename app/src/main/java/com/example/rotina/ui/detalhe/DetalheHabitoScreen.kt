@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -33,12 +34,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,6 +65,21 @@ fun DetalheHabitoScreen(
     aoEditar: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val mensagem by viewModel.mensagem.collectAsStateWithLifecycle()
+    val excluido by viewModel.excluido.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+
+    LaunchedEffect(mensagem) {
+        mensagem?.let {
+            snackbar.showSnackbar(it)
+            viewModel.aoMensagemExibida()
+        }
+    }
+
+    // Só volta para a lista depois que o ViewModel confirma que o hábito foi apagado do banco
+    LaunchedEffect(excluido) {
+        if (excluido) aoVoltar()
+    }
 
     // rememberSaveable mantém o diálogo aberto mesmo se a tela girar
     var mostrarDialogoExcluir by rememberSaveable { mutableStateOf(false) }
@@ -84,12 +104,22 @@ fun DetalheHabitoScreen(
                     }
                 }
             )
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbar) }
     ) { paddingInterno ->
         val modifier = Modifier.padding(paddingInterno)
 
         when (val estado = uiState) {
             is DetalheUiState.Carregando -> EstadoCarregando(modifier)
+
+            is DetalheUiState.Erro -> EstadoMensagem(
+                icone = Icons.Rounded.Warning,
+                titulo = "Algo deu errado",
+                mensagem = "Não foi possível carregar o hábito.",
+                textoBotao = "Voltar para a lista",
+                aoClicarBotao = aoVoltar,
+                modifier = modifier
+            )
 
             is DetalheUiState.NaoEncontrado -> EstadoMensagem(
                 icone = Icons.Rounded.Search,
@@ -116,7 +146,7 @@ fun DetalheHabitoScreen(
             confirmButton = {
                 TextButton(onClick = {
                     mostrarDialogoExcluir = false
-                    viewModel.excluir(aoTerminar = aoVoltar)
+                    viewModel.excluir()
                 }) {
                     Text("Excluir")
                 }

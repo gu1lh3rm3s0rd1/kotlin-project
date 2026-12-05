@@ -14,10 +14,14 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.contentDescription
@@ -38,6 +42,16 @@ fun ListaHabitosScreen(
 ) {
     // Lê o StateFlow do ViewModel; a coleta pausa quando o app vai para segundo plano
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val mensagem by viewModel.mensagem.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+
+    // Quando o ViewModel publica uma mensagem de erro, mostra no Snackbar e avisa que já mostrou
+    LaunchedEffect(mensagem) {
+        mensagem?.let {
+            snackbar.showSnackbar(it)
+            viewModel.aoMensagemExibida()
+        }
+    }
 
     // Barra superior grande que encolhe quando a lista é rolada
     val comportamentoRolagem = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -50,6 +64,7 @@ fun ListaHabitosScreen(
                 scrollBehavior = comportamentoRolagem
             )
         },
+        snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             // Só mostra o botão quando há lista (no estado vazio já existe um botão no meio da tela)
             if (uiState is ListaUiState.Conteudo) {
