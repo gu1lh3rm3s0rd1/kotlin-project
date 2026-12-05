@@ -60,29 +60,29 @@ class FluxoHabitosTest {
         // 2. Validação: salvar vazio mostra os erros e não sai da tela
         composeRule.onNodeWithText("Salvar").performClick()
         composeRule.onNodeWithText("Informe o nome do hábito.").assertIsDisplayed()
-        composeRule.onNodeWithText("Informe um número de 1 a 7.").assertIsDisplayed()
+        composeRule.onNodeWithText("Escolha a meta semanal.").assertIsDisplayed()
 
-        // 3. Meta fora do limite
+        // 3. Preenche os campos e escolhe a meta no seletor de 1 a 7
         composeRule.onNodeWithText("Nome *").performTextInput("Beber água")
         composeRule.onNodeWithText("Descrição (opcional)").performTextInput("Garrafa por perto")
-        composeRule.onNodeWithText("Meta semanal (1 a 7) *").performTextInput("9")
-        composeRule.onNodeWithText("Salvar").performClick()
-        composeRule.onNodeWithText("A meta deve ser de 1 a 7 vezes por semana.").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("7 vezes por semana").performClick()
+        composeRule.onNodeWithText("7x por semana").assertIsDisplayed()
 
         // 4. O que foi digitado sobrevive à recriação da tela (igual à rotação)
         cenario.recreate()
         esperarTexto("Beber água")
         composeRule.onNodeWithText("Garrafa por perto").assertIsDisplayed()
 
-        // 5. Corrige e salva: volta para a lista com o hábito
-        composeRule.onNodeWithText("Meta semanal (1 a 7) *").performTextReplacement("7")
+        composeRule.onNodeWithText("7x por semana").assertIsDisplayed()
+
+        // 5. Salva: volta para a lista com o hábito
         composeRule.onNodeWithText("Salvar").performClick()
         esperarTexto("Meta: 7x por semana")
 
         // 6. Segundo hábito, sem descrição
         composeRule.onNodeWithContentDescription("Novo hábito").performClick()
         composeRule.onNodeWithText("Nome *").performTextInput("Ler 20 minutos")
-        composeRule.onNodeWithText("Meta semanal (1 a 7) *").performTextInput("5")
+        composeRule.onNodeWithContentDescription("5 vezes por semana").performClick()
         composeRule.onNodeWithText("Salvar").performClick()
         esperarTexto("Meta: 5x por semana")
 
@@ -92,12 +92,12 @@ class FluxoHabitosTest {
 
         // 8. Detalhe abre o hábito certo, já marcado, e sem descrição
         composeRule.onNodeWithText("Ler 20 minutos").performClick()
-        esperarTexto("Status: feito hoje ✓")
+        esperarTexto("Feito hoje")
         composeRule.onNodeWithText("Garrafa por perto").assertDoesNotExist()
 
         // 9. Desmarcar no detalhe e voltar: a lista mostra a mudança
         composeRule.onNodeWithText("Desmarcar feito hoje").performClick()
-        esperarTexto("Status: pendente")
+        esperarTexto("Pendente hoje")
         composeRule.onNodeWithContentDescription("Voltar").performClick()
         esperarDescricao("Ler 20 minutos: pendente")
 

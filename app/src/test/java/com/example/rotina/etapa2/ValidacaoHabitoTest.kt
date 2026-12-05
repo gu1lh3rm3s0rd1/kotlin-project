@@ -50,7 +50,7 @@ class ValidacaoHabitoTest {
     fun metaQueNaoEhNumero_mostraErro() {
         val erros = validarFormulario(nome = "Meditar", descricao = "", meta = "abc")
 
-        assertEquals("Informe um número de 1 a 7.", erros.meta)
+        assertEquals("Escolha a meta semanal.", erros.meta)
     }
 
     @Test

@@ -1,18 +1,32 @@
 package com.example.rotina.etapa2.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,7 +41,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rotina.etapa2.data.Habito
@@ -47,19 +64,19 @@ fun DetalheHabitoScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Detalhes") },
+                title = { Text("Detalhes do hábito") },
                 navigationIcon = {
                     IconButton(onClick = aoVoltar) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Voltar")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Voltar")
                     }
                 },
                 actions = {
                     if (uiState is DetalheUiState.Conteudo) {
                         IconButton(onClick = aoEditar) {
-                            Icon(Icons.Filled.Edit, contentDescription = "Editar hábito")
+                            Icon(Icons.Rounded.Edit, contentDescription = "Editar hábito")
                         }
                         IconButton(onClick = { mostrarDialogoExcluir = true }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Excluir hábito")
+                            Icon(Icons.Rounded.Delete, contentDescription = "Excluir hábito")
                         }
                     }
                 }
@@ -72,6 +89,7 @@ fun DetalheHabitoScreen(
             is DetalheUiState.Carregando -> EstadoCarregando(modifier)
 
             is DetalheUiState.NaoEncontrado -> EstadoMensagem(
+                icone = Icons.Rounded.Search,
                 titulo = "Hábito não encontrado",
                 mensagem = "Este hábito pode ter sido excluído.",
                 textoBotao = "Voltar para a lista",
@@ -121,39 +139,115 @@ private fun ConteudoDetalhe(
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
-            .padding(24.dp)
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(text = habito.nome, style = MaterialTheme.typography.headlineSmall)
-
-        // `descricao` é opcional: só mostra quando existe
-        if (!habito.descricao.isNullOrBlank()) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = habito.descricao,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        // Cabeçalho: inicial + nome + descrição
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AvatarHabito(nome = habito.nome, feito = feito, tamanho = 64.dp)
+            Spacer(modifier = Modifier.width(16.dp))
+            Column {
+                Text(text = habito.nome, style = MaterialTheme.typography.headlineSmall)
+                // `descricao` é opcional: só mostra quando existe
+                if (!habito.descricao.isNullOrBlank()) {
+                    Text(
+                        text = habito.descricao,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = "Meta: ${habito.metaSemanal}x por semana",
-            style = MaterialTheme.typography.bodyLarge
-        )
-        Text(
-            text = if (feito) "Status: feito hoje ✓" else "Status: pendente",
-            style = MaterialTheme.typography.titleMedium,
-            color = if (feito) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-        )
+        CartaoStatus(feito = feito)
+        CartaoMeta(metaSemanal = habito.metaSemanal)
 
-        Spacer(modifier = Modifier.height(24.dp))
         if (feito) {
-            OutlinedButton(onClick = aoMarcarFeito, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = aoMarcarFeito,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+            ) {
                 Text("Desmarcar feito hoje")
             }
         } else {
-            Button(onClick = aoMarcarFeito, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = aoMarcarFeito,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+            ) {
+                Icon(Icons.Rounded.Check, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
                 Text("Marcar como feito hoje")
+            }
+        }
+    }
+}
+
+/** Mostra se o hábito já foi feito hoje, com cor de destaque quando feito. */
+@Composable
+private fun CartaoStatus(feito: Boolean) {
+    val corFundo by animateColorAsState(
+        targetValue = if (feito) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        label = "corStatus"
+    )
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = corFundo),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = if (feito) Icons.Rounded.CheckCircle else Icons.Rounded.DateRange,
+                contentDescription = null,
+                tint = if (feito) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(32.dp)
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Column {
+                Text(
+                    text = if (feito) "Feito hoje" else "Pendente hoje",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = if (feito) "Você já cumpriu este hábito hoje." else "Marque quando concluir o hábito.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+/** Meta semanal em texto e em 7 bolinhas (uma por dia da semana), com N destacadas. */
+@Composable
+private fun CartaoMeta(metaSemanal: Int) {
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            Text(text = "Meta: ${metaSemanal}x por semana", style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(12.dp))
+            // A descrição já está no texto acima, então as bolinhas são só decorativas para o TalkBack
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.clearAndSetSemantics { }
+            ) {
+                repeat(7) { dia ->
+                    Box(
+                        modifier = Modifier
+                            .size(14.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (dia < metaSemanal) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.outlineVariant
+                            )
+                    )
+                }
             }
         }
     }

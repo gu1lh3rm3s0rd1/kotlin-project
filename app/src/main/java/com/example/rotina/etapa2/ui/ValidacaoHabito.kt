@@ -35,7 +35,7 @@ fun validarFormulario(nome: String, descricao: String, meta: String): ErrosFormu
     // toIntOrNull devolve null se o texto não for um número (ex.: "", "abc")
     val metaNumero = meta.trim().toIntOrNull()
     val erroMeta = when {
-        metaNumero == null -> "Informe um número de 1 a 7."
+        metaNumero == null -> "Escolha a meta semanal."
         metaNumero !in 1..7 -> "A meta deve ser de 1 a 7 vezes por semana."
         else -> null
     }
