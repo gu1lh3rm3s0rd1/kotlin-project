@@ -18,6 +18,7 @@ import com.example.rotina.ui.formulario.FormularioHabitoScreen
 import com.example.rotina.ui.formulario.FormularioHabitoViewModel
 import com.example.rotina.ui.lista.ListaHabitosScreen
 import com.example.rotina.ui.lista.ListaHabitosViewModel
+import com.example.rotina.ui.sobre.SobreScreen
 
 /**
  * Navegação do app com Navigation 3, dentro da única Activity (MainActivity).
@@ -60,7 +61,8 @@ fun Navegacao(repository: HabitoRepository, backupRepository: BackupRepository) 
                     viewModel = viewModel,
                     aoClicarHabito = { id -> abrir(DetalheRota(id)) },
                     aoClicarNovoHabito = { abrir(FormularioRota()) },
-                    aoAbrirBackup = { abrir(BackupRota) }
+                    aoAbrirBackup = { abrir(BackupRota) },
+                    aoAbrirSobre = { abrir(SobreRota) }
                 )
             }
 
@@ -87,6 +89,11 @@ fun Navegacao(repository: HabitoRepository, backupRepository: BackupRepository) 
                     viewModel = viewModel,
                     aoVoltar = { fechar(BackupRota) }
                 )
+            }
+
+            // Conteúdo fixo: não precisa de ViewModel
+            entry<SobreRota> {
+                SobreScreen(aoVoltar = { fechar(SobreRota) })
             }
         }
     )

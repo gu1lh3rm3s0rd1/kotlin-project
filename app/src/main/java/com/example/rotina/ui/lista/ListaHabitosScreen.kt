@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Warning
@@ -47,7 +48,8 @@ fun ListaHabitosScreen(
     viewModel: ListaHabitosViewModel,
     aoClicarHabito: (Int) -> Unit,
     aoClicarNovoHabito: () -> Unit,
-    aoAbrirBackup: () -> Unit
+    aoAbrirBackup: () -> Unit,
+    aoAbrirSobre: () -> Unit
 ) {
     // Lê o StateFlow do ViewModel; a coleta pausa quando o app vai para segundo plano
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -84,6 +86,14 @@ fun ListaHabitosScreen(
                                 onClick = {
                                     menuAberto = false
                                     aoAbrirBackup()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Sobre o app") },
+                                leadingIcon = { Icon(Icons.Rounded.Info, contentDescription = null) },
+                                onClick = {
+                                    menuAberto = false
+                                    aoAbrirSobre()
                                 }
                             )
                         }

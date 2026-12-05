@@ -22,3 +22,7 @@ data class FormularioRota(val habitoId: Int? = null) : NavKey
 /** Exportar e importar o backup dos hábitos. */
 @Serializable
 data object BackupRota : NavKey
+
+/** O que é o app, versão e autor. */
+@Serializable
+data object SobreRota : NavKey

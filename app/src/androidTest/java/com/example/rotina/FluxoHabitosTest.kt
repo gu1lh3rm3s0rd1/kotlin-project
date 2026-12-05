@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -140,6 +141,27 @@ class FluxoHabitosTest {
         esperarTexto("Exportar")
         composeRule.onNodeWithText("Não há hábitos para exportar").assertIsNotEnabled()
         composeRule.onNodeWithText("Escolher arquivo de backup").assertIsEnabled()
+
+        composeRule.onNodeWithContentDescription("Voltar").performClick()
+        esperarTexto("Nenhum hábito ainda")
+
+        cenario.close()
+    }
+
+    @Test
+    fun sobre_abrePeloMenuMostraVersaoEAutorEVolta() {
+        val cenario = ActivityScenario.launch(MainActivity::class.java)
+        esperarTexto("Nenhum hábito ainda")
+
+        composeRule.onNodeWithContentDescription("Mais opções").performClick()
+        composeRule.onNodeWithText("Sobre o app").performClick()
+
+        esperarTexto("O que é")
+        composeRule.onNodeWithText("Para que serve").assertIsDisplayed()
+        // As informações ficam no fim da tela: rola até elas antes de conferir
+        composeRule.onNodeWithText(BuildConfig.VERSION_NAME).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Guilherme Benjamim Sordi").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("843230").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription("Voltar").performClick()
         esperarTexto("Nenhum hábito ainda")

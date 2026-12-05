@@ -38,6 +38,8 @@ android {
 
     buildFeatures {
         compose = true
+        // Gera a classe BuildConfig: a tela "Sobre" lê a versão (versionName) dela
+        buildConfig = true
     }
 }
 

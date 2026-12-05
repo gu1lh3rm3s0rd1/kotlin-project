@@ -60,6 +60,7 @@ No Windows, use `gradlew.bat` no lugar de `./gradlew`.
      maiúsculas e minúsculas e ignorando os espaços nas pontas.
    - **Adicionar** (padrão): grava só os hábitos novos e não altera nenhum hábito existente.
    - **Substituir tudo**: apaga os hábitos atuais e grava os do backup. Pede confirmação antes.
+5. **Sobre o app** (menu **⋮** da lista): o que é o app, para que serve, versão, ano e autor.
 
 ### Cuidados com os dados no backup
 - O arquivo é lido e **validado por inteiro antes** de qualquer gravação. Um arquivo inválido
@@ -127,6 +128,7 @@ app/src/main/java/com/example/rotina/
     ├── detalhe/              → tela de detalhe + ViewModel
     ├── formulario/           → tela de criar/editar + ViewModel
     ├── backup/               → tela de backup + ViewModel
+    ├── sobre/                → tela "Sobre o app" (conteúdo fixo, sem ViewModel)
     ├── componentes/          → cards, avatar, estados de carregando/vazio/erro
     └── tema/                 → cores (claro e escuro), formas e tipografia do Material 3
 ```
@@ -135,7 +137,7 @@ app/src/main/java/com/example/rotina/
 
 | Critério | Onde está no projeto |
 |---|---|
-| **≥ 3 telas em Compose, sem XML** | 4 telas: [lista](app/src/main/java/com/example/rotina/ui/lista/ListaHabitosScreen.kt), [detalhe](app/src/main/java/com/example/rotina/ui/detalhe/DetalheHabitoScreen.kt), [formulário](app/src/main/java/com/example/rotina/ui/formulario/FormularioHabitoScreen.kt) e [backup](app/src/main/java/com/example/rotina/ui/backup/BackupScreen.kt). Não há nenhuma pasta `res/layout`. |
+| **≥ 3 telas em Compose, sem XML** | 5 telas: [lista](app/src/main/java/com/example/rotina/ui/lista/ListaHabitosScreen.kt), [detalhe](app/src/main/java/com/example/rotina/ui/detalhe/DetalheHabitoScreen.kt), [formulário](app/src/main/java/com/example/rotina/ui/formulario/FormularioHabitoScreen.kt), [backup](app/src/main/java/com/example/rotina/ui/backup/BackupScreen.kt) e [sobre](app/src/main/java/com/example/rotina/ui/sobre/SobreScreen.kt). Não há nenhuma pasta `res/layout`. |
 | **LazyColumn / LazyRow** | `LazyColumn` na [lista de hábitos](app/src/main/java/com/example/rotina/ui/lista/ListaHabitosScreen.kt) e na [prévia do backup](app/src/main/java/com/example/rotina/ui/backup/BackupScreen.kt) |
 | **ViewModel** | Um por tela: `ListaHabitosViewModel`, `DetalheHabitoViewModel`, `FormularioHabitoViewModel`, `BackupViewModel`, cada um com estado em `StateFlow` |
 | **Coroutines (operação assíncrona)** | `viewModelScope.launch` nos ViewModels, `Flow` do Room, `withContext(Dispatchers.IO)` em [ArquivosBackup](app/src/main/java/com/example/rotina/data/backup/ArquivosBackup.kt) e `withContext(Dispatchers.Default)` em [BackupRepository](app/src/main/java/com/example/rotina/data/backup/BackupRepository.kt) |
@@ -192,7 +194,7 @@ dos arquivos. Com eles é possível simular falhas de leitura e gravação.
 |---|---|
 | `HabitoDaoTest` | Consultas do Room de verdade (banco em memória) e a atomicidade das transações |
 | `BackupComRoomTest` | Exportar e importar com o Room de verdade: Adicionar, Substituir e arquivo inválido sem alterar o banco |
-| `FluxoHabitosTest` | Abre o app e percorre o fluxo lista vazia → validação → criar → feito hoje → detalhe → editar → excluir, além da tela de backup pelo menu |
+| `FluxoHabitosTest` | Abre o app e percorre o fluxo lista vazia → validação → criar → feito hoje → detalhe → editar → excluir, além das telas de backup e "Sobre o app" pelo menu |
 
 Para rodar: `./gradlew testDebugUnitTest` e `./gradlew connectedDebugAndroidTest` (com um emulador
 ligado), ou clique com o botão direito na pasta `test`/`androidTest` > **Run Tests**.
